@@ -861,6 +861,8 @@ namespace PSXPackagerGUI.Pages
                     MainGameRegion = disc1.Region,
 
                     BasePbp = Path.Combine(appPath, "Resources", "BASE.PBP"),
+                    DefaultResourcesPath = Path.Combine(appPath, "Resources"),
+
                     CompressionLevel = _settings.CompressionLevel,
                     //CheckIfFileExists = processOptions.CheckIfFileExists,
                     //SkipIfFileExists = processOptions.SkipIfFileExists,

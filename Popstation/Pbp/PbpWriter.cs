@@ -1,15 +1,16 @@
-﻿using System;
+﻿using DiscUtils.Streams;
+using Popstation.Iso;
+using PSXPackager.Common;
+using PSXPackager.Common.Chd;
+using PSXPackager.Common.Cue;
+using PSXPackager.Common.Iso;
+using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using Popstation.Iso;
-using PSXPackager.Common;
-using PSXPackager.Common.Chd;
-using PSXPackager.Common.Cue;
-using PSXPackager.Common.Iso;
 
 namespace Popstation.Pbp
 {
@@ -115,16 +116,19 @@ namespace Popstation.Pbp
                 }
 
                 WriteSTARTDAT(outputStream);
+
+                WritePGD(outputStream);
             }
             finally
             {
                 convertInfo.Icon0.Dispose();
-                convertInfo.Pic1.Dispose();
-                convertInfo.Pic0.Dispose();
-                convertInfo.Boot.Dispose();
-                convertInfo.Snd0.Dispose();
-                convertInfo.Icon1.Dispose();
-                convertInfo.DataPsp.Dispose();
+                convertInfo.Pic1?.Dispose();
+                convertInfo.Pic0?.Dispose();
+                convertInfo.Boot?.Dispose();
+                convertInfo.Snd0?.Dispose();
+                convertInfo.Icon1?.Dispose();
+                convertInfo.DataPsp?.Dispose();
+                convertInfo.PgdBin?.Dispose();
             }
         }
 
@@ -154,7 +158,21 @@ namespace Popstation.Pbp
 
         protected void WriteSTARTDAT(Stream outputStream)
         {
-            Notify?.Invoke(PopstationEventEnum.WriteSpecialData, null);
+            Notify?.Invoke(PopstationEventEnum.WriteStartDat, null);
+            // STARTDAT 
+            var header = new byte[] { 0x53, 0x54, 0x41, 0x52, 0x54, 0x44, 0x41, 0x54, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00 };
+            outputStream.Write(header, 0, header.Length);
+            outputStream.WriteUInt32(0x50, 1);
+            outputStream.WriteUInt32(convertInfo.Boot.Size, 1);
+            outputStream.WriteChar(0, 0x38); // Fill the rest of the header with 0's
+            // Write the Boot PNG
+            outputStream.WriteResource(convertInfo.Boot);
+        }
+
+
+        protected void WriteSTARTDATOld(Stream outputStream)
+        {
+            Notify?.Invoke(PopstationEventEnum.WriteStartDat, null);
 
             using (var basePbp = new FileStream(convertInfo.BasePbp, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
@@ -235,6 +253,11 @@ namespace Popstation.Pbp
             }
         }
 
+        protected void WritePGD(Stream outputStream)
+        {
+            Notify?.Invoke(PopstationEventEnum.WritePgdBin, null);
+            outputStream.WriteResource(convertInfo.PgdBin);
+        }
 
         protected void WriteDisc(Stream outputStream, DiscInfo disc, uint psarOffset, bool isMultiDisc, CancellationToken cancellationToken)
         {
@@ -579,6 +602,64 @@ namespace Popstation.Pbp
 
         const uint PBPMAGIC = 0x50425000;
 
+        private void EnsureRequiredResourcesExist()
+        {
+            if (convertInfo.Icon0 is not { Exists: true })
+            {
+                using (var stream = new FileStream(Path.Combine(convertInfo.DefaultResourcesPath, "ICON0.PNG"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    var icon0_size = (uint)stream.Length;
+                    var icon0_buffer = new byte[icon0_size];
+                    stream.Read(icon0_buffer, 0, (int)icon0_size);
+                    convertInfo.Icon0 = new Resource(ResourceType.ICON0, icon0_buffer, icon0_size); 
+                }
+            }
+
+            if (convertInfo.Pic0 is not { Exists: true })
+            {
+                using (var stream = new FileStream(Path.Combine(convertInfo.DefaultResourcesPath, "PIC0.PNG"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    var pic0_size = (uint)stream.Length;
+                    var pic0_buffer = new byte[pic0_size];
+                    stream.Read(pic0_buffer, 0, (int)pic0_size);
+                    convertInfo.Pic0 = new Resource(ResourceType.PIC0, pic0_buffer, pic0_size);
+                }
+            }
+
+            if (convertInfo.DataPsp is not { Exists: true })
+            {
+                using (var stream = new FileStream(Path.Combine(convertInfo.DefaultResourcesPath, "DATA.PSP"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    var datapsp_size = (uint)stream.Length;
+                    var datapsp_buffer = new byte[datapsp_size];
+                    stream.Read(datapsp_buffer, 0, (int)datapsp_size);
+                    convertInfo.DataPsp = new Resource(ResourceType.PSP, datapsp_buffer, datapsp_size);
+                }
+            }
+            
+            if (convertInfo.Boot is not { Exists: true })
+            {
+                using (var stream = new FileStream(Path.Combine(convertInfo.DefaultResourcesPath, "boot.png"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    var boot_size = (uint)stream.Length;
+                    var boot_buffer = new byte[boot_size];
+                    stream.Read(boot_buffer, 0, (int)boot_size);
+                    convertInfo.Boot = new Resource(ResourceType.BOOT, boot_buffer, boot_size);
+                }
+            }
+
+            if (convertInfo.PgdBin is not { Exists: true })
+            {
+                using (var stream = new FileStream(Path.Combine(convertInfo.DefaultResourcesPath, "PGD.BIN"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    var pgd_size = (uint)stream.Length;
+                    var pgd_buffer = new byte[pgd_size];
+                    stream.Read(pgd_buffer, 0, (int)pgd_size);
+                    convertInfo.PgdBin = new Resource(ResourceType.PGD, pgd_buffer, pgd_size);
+                }
+            }
+        }
+
         /// <summary>
         /// Ensures that all required resource files are present by extracting them from the base PBP file if they are
         /// missing.
@@ -588,11 +669,13 @@ namespace Popstation.Pbp
         /// assumes that the base PBP file path and related resource information are correctly set in the associated
         /// conversion information.</remarks>
         /// <exception cref="Exception">Thrown if the base PBP file is not a valid PBP file.</exception>
-        private void EnsureRequiredResourcesExist()
+        private void EnsureRequiredResourcesExistOld()
         {
             uint[] base_header = new uint[10];
 
             // Open the base PBP to read required resources if they aren't provided
+
+            var fileInfo = new FileInfo(convertInfo.BasePbp);
 
             using (var basePbp = new FileStream(convertInfo.BasePbp, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
@@ -631,6 +714,52 @@ namespace Popstation.Pbp
                     basePbp.Read(datapsp_buffer, 0, (int)prx_size);
 
                     convertInfo.DataPsp = new Resource(ResourceType.PSP, datapsp_buffer, prx_size);
+                }
+
+                basePbp.Seek(base_header[9] + 12, SeekOrigin.Begin);
+                var temp = new byte[sizeof(uint)];
+                basePbp.Read(temp, 0, 4);
+                var startDatOffset = BitConverter.ToUInt32(temp, 0);
+                startDatOffset += 0x50000;
+                byte[] buffer = new byte[8];
+
+                basePbp.Seek(startDatOffset, SeekOrigin.Begin);
+                basePbp.Read(buffer, 0, 8);
+
+                var tempstr = Encoding.ASCII.GetString(buffer, 0, 8);
+
+                if (tempstr != "STARTDAT")
+                {
+                    throw new Exception($"Cannot find STARTDAT in {convertInfo.BasePbp}. Not a valid PSX eboot.pbp");
+                }
+
+                basePbp.Read(buffer, 0, 8); // Read the next 8 bytes 
+                basePbp.Read(temp, 0, 4); // 0x50 00 00 00 - STARTDAT Header size 
+                basePbp.Read(temp, 0, 4); // Boot.png size
+
+                var bootOffset = startDatOffset + 0x50;
+                var bootSize = BitConverter.ToUInt32(temp, 0);
+                var pgdOffset = bootOffset + bootSize;
+                uint pgdSize = (uint)(fileInfo.Length - pgdOffset);
+
+                if (convertInfo.Boot is not { Exists: true })
+                {
+                    var bootBytes = new byte[bootSize];
+
+                    basePbp.Seek(bootOffset, SeekOrigin.Begin);
+                    basePbp.Read(bootBytes, 0, (int)bootSize);
+
+                    convertInfo.Boot = new Resource(ResourceType.BOOT, bootBytes, bootSize);
+                }
+
+                if (convertInfo.PgdBin is not { Exists: true })
+                {
+                    var pgdBuffer = new byte[pgdSize];
+
+                    basePbp.Seek(pgdOffset, SeekOrigin.Begin);
+                    basePbp.Read(pgdBuffer, 0, (int)pgdSize);
+
+                    convertInfo.PgdBin = new Resource(ResourceType.PGD, pgdBuffer, pgdSize);
                 }
             }
         }

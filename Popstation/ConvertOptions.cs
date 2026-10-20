@@ -5,7 +5,9 @@ namespace Popstation
 {
     public class ConvertOptions : ICheckIfFileExists
     {
+        public string DefaultResourcesPath { get; set; }
         public string BasePbp { get; set; }
+        public Resource PgdBin { get; set; }
         public Resource DataPsp { get; set; }
         //public string SourceIso {get; set;}
         public string OriginalFilename { get; set; }

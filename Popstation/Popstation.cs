@@ -72,7 +72,7 @@ namespace Popstation
             // or failed conversion does not leave a truncated PBP behind
             TempFiles?.Add(outputPath);
 
-            using (var outputStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.Write))
+            using (var outputStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 writer.Write(outputStream, cancellationToken);
             }

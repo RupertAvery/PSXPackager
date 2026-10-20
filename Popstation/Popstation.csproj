@@ -52,6 +52,9 @@
 		<None Update="Resources\no_icon0.png">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
+		<None Update="Resources\PGD.BIN">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
 		<None Update="Resources\PIC0.PNG">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>

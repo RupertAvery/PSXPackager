@@ -31,7 +31,8 @@ namespace Popstation.Pbp
         PSP,
         PSAR,
         BOOT,
-        DATA
+        DATA,
+        PGD
     }
 
     public class PbpReader
