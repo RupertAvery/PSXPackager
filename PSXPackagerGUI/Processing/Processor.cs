@@ -54,13 +54,18 @@ namespace PSXPackagerGUI.Processing
 
         private async Task ProcessTask(BatchModel model, CancellationToken token)
         {
-            var tempPath = Path.Combine(Path.GetTempPath(), "PSXPackager");
+            var tempRoot = Path.Combine(Path.GetTempPath(), "PSXPackager");
 
             try
             {
                 while (await _channel.Reader.WaitToReadAsync(token))
                 {
                     var job = await _channel.Reader.ReadAsync(token);
+                    if (!_channel.Reader.TryRead(out var job)) continue;
+
+                    // Each job gets its own folder so parallel jobs can't overwrite each other's temp files
+                    var tempPath = Path.Combine(tempRoot, Guid.NewGuid().ToString("N"));
+                    Directory.CreateDirectory(tempPath);
 
                     var notifier = new ProcessNotifier(_dispatcher);
                     notifier.Entry = job.Entry;
@@ -87,14 +92,22 @@ namespace PSXPackagerGUI.Processing
                         ResourceRoot = _settings.CustomResourcesPath,
                     };
 
-                    await Task.Run(() =>
+                    try
                     {
-                        processing.ProcessFile(Path.Combine(model.Settings.InputPath, job.Entry.RelativePath), processOptions, token);
-                        if (token.IsCancellationRequested)
+                        await Task.Run(() =>
                         {
-                            notifier.Notify(PopstationEventEnum.Cancelled, null);
-                        }
-                    });
+                            processing.ProcessFile(Path.Combine(model.Settings.InputPath, job.Entry.RelativePath), processOptions, token);
+
+                            if (token.IsCancellationRequested)
+                            {
+                                notifier.Notify(PopstationEventEnum.Cancelled, null);
+                            }
+                        });
+                    }
+                    finally
+                    {
+                        try { Directory.Delete(tempPath, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                    }
 
                 }
             }
