@@ -36,6 +36,10 @@ namespace PSXPackagerGUI.Models
         private ICommand _createM3U;
 
         private ObservableCollection<BatchEntryModel> _selectedItems;
+        private bool _pspMode;
+        private bool _includeKeysBin;
+        private int _processThreads;
+        private ObservableCollection<int> _processThreadsList;
 
         public BatchModel()
         {
@@ -44,6 +48,8 @@ namespace PSXPackagerGUI.Models
                 new BatchEntryModel() { RelativePath = "Final Fantasy VII - Disc 1.bin", MaxProgress = 100, Progress = 50, Status = "Writing (50%)..."}
             };
             _selectedItems = new ObservableCollection<BatchEntryModel>();
+            _processThreads = 1;
+            _processThreadsList = new ObservableCollection<int>() { 1, 2, 3, 4 };
             PropertyChanged += OnPropertyChanged;
         }
 
@@ -219,6 +225,18 @@ namespace PSXPackagerGUI.Models
             set => SetProperty(ref _convertImageToPbp, value);
         }
 
+        public bool PSPMode
+        {
+            get => _pspMode;
+            set => SetProperty(ref _pspMode, value);
+        }
+
+        public bool IncludeKeysBin
+        {
+            get => _includeKeysBin;
+            set => SetProperty(ref _includeKeysBin, value);
+        }
+
         public bool ConvertPbpToImage
         {
             get => _convertPbpToImage;
@@ -236,6 +254,18 @@ namespace PSXPackagerGUI.Models
         {
             get => _extractResources;
             set => SetProperty(ref _extractResources, value);
+        }
+
+        public int ProcessThreads
+        {
+            get => _processThreads;
+            set => SetProperty(ref _processThreads, value);
+        }
+
+        public ObservableCollection<int> ProcessThreadsList
+        {
+            get => _processThreadsList;
+            set => SetProperty(ref _processThreadsList, value);
         }
 
         public BatchSettingsModel Settings { get; set; }

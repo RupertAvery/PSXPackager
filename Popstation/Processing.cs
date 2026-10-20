@@ -492,7 +492,6 @@ namespace Popstation
                 MainGameID = game.MainGameID,
                 MainGameRegion = game.Region,
                 DefaultResourcesPath = Path.Combine(appPath, "Resources"),
-                BasePbp = Path.Combine(appPath, "Resources", "BASE.PBP"),
                 CompressionLevel = processOptions.CompressionLevel,
                 CheckIfFileExists = processOptions.CheckIfFileExists,
                 SkipIfFileExists = processOptions.SkipIfFileExists,
@@ -682,7 +681,6 @@ namespace Popstation
                 MainGameTitle = game.MainGameTitle,
                 MainGameRegion = game.Region,
                 DefaultResourcesPath = Path.Combine(appPath, "Resources"),
-                BasePbp = Path.Combine(appPath, "Resources", "BASE.PBP"),
                 CompressionLevel = processOptions.CompressionLevel,
                 CheckIfFileExists = processOptions.CheckIfFileExists,
                 SkipIfFileExists = processOptions.SkipIfFileExists,
@@ -709,64 +707,7 @@ namespace Popstation
 
             return popstation.Convert(options, cancellationToken);
         }
-
-        // TODO
-        public bool RepackPBP(
-            string originalFile,
-            string srcPbp,
-            ProcessOptions processOptions,
-            CancellationToken cancellationToken)
-        {
-            var appPath = ApplicationInfo.AppPath;
-            var gameId = GetPBPGameId(srcPbp);
-            var game = GetGameEntry(gameId, srcPbp, false);
-
-
-            var options = new ConvertOptions()
-            {
-                DiscInfos = new List<DiscInfo>()
-                {
-                    new DiscInfo()
-                    {
-                        GameID = game.GameID,
-                        GameTitle = game.MainGameTitle,
-                        SourceIso = srcPbp,
-                    }
-                },
-                OriginalFilename = Path.GetFileNameWithoutExtension(originalFile),
-                OriginalPath = Path.GetDirectoryName(originalFile),
-                OutputPath = processOptions.OutputPath,
-                MainGameTitle = game.Title,
-                MainGameRegion = game.Region,
-                MainGameID = game.MainGameID,
-                DefaultResourcesPath = Path.Combine(appPath, "Resources"),
-                BasePbp = Path.Combine(appPath, "Resources", "BASE.PBP"),
-                CompressionLevel = processOptions.CompressionLevel,
-                CheckIfFileExists = processOptions.CheckIfFileExists,
-                SkipIfFileExists = processOptions.SkipIfFileExists,
-                FileNameFormat = processOptions.FileNameFormat,
-            };
-
-            if (processOptions.GenerateResourceFolders)
-            {
-                GenerateResourceFolders(processOptions, options, game);
-                return true;
-            }
-
-            SetResources(processOptions, options, game);
-
-            _notifier.Notify(PopstationEventEnum.Info, $"Using Title '{game.Title}'");
-
-            var popstation = new Popstation
-            {
-                ActionIfFileExists = _eventHandler.ActionIfFileExists,
-                Notify = _notifier.Notify,
-                TempFiles = tempFiles
-            };
-
-            return popstation.Repack(options, cancellationToken);
-        }
-
+        
         private void ExtractPbp(string srcPbp,
             ProcessOptions processOptions,
             CancellationToken cancellationToken)

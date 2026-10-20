@@ -22,11 +22,9 @@ namespace PSXPackagerGUI.Processing
         private readonly SettingsModel _settings;
         private readonly IEventHandler _eventHandler;
         private readonly Channel<ConvertJob> _channel = Channel.CreateUnbounded<ConvertJob>();
-        private int _degreeOfParallelism;
 
         public Processor(Dispatcher dispatcher, GameDB gameDb, SettingsModel settings, IEventHandler eventHandler)
         {
-            _degreeOfParallelism = 4;
             _dispatcher = dispatcher;
             _gameDb = gameDb;
             _settings = settings;
@@ -38,13 +36,14 @@ namespace PSXPackagerGUI.Processing
             _channel.Writer.WriteAsync(job);
         }
 
-        public Task Start(BatchModel model, CancellationToken token)
+        public Task Start(BatchModel model, int threads, CancellationToken token)
         {
             var consumers = new List<Task>();
 
-            for (var i = 0; i < _degreeOfParallelism; i++)
+            for (var i = 0; i < threads; i++)
             {
-                consumers.Add(ProcessTask(model, token));
+                // Task.Run keeps the whole worker loop off the calling (UI) thread and drops its SynchronizationContext
+                consumers.Add(Task.Run(() => ProcessTask(model, token), token));
             }
 
             _channel.Writer.Complete();
@@ -60,7 +59,6 @@ namespace PSXPackagerGUI.Processing
             {
                 while (await _channel.Reader.WaitToReadAsync(token))
                 {
-                    var job = await _channel.Reader.ReadAsync(token);
                     if (!_channel.Reader.TryRead(out var job)) continue;
 
                     // Each job gets its own folder so parallel jobs can't overwrite each other's temp files
@@ -79,6 +77,8 @@ namespace PSXPackagerGUI.Processing
                         OutputPath = model.Settings.OutputPath,
                         TempPath = tempPath,
                         Discs = Enumerable.Range(1, 5).ToList(),
+                        PSPMode = model.PSPMode,
+                        IncludeKeysBin = model.IncludeKeysBin,
                         //CheckIfFileExists = !o.OverwriteIfExists,
                         //SkipIfFileExists = o.SkipIfExists,
                         FileNameFormat = _settings.FileNameFormat,
@@ -94,15 +94,12 @@ namespace PSXPackagerGUI.Processing
 
                     try
                     {
-                        await Task.Run(() =>
-                        {
-                            processing.ProcessFile(Path.Combine(model.Settings.InputPath, job.Entry.RelativePath), processOptions, token);
+                        processing.ProcessFile(Path.Combine(model.Settings.InputPath, job.Entry.RelativePath), processOptions, token);
 
-                            if (token.IsCancellationRequested)
-                            {
-                                notifier.Notify(PopstationEventEnum.Cancelled, null);
-                            }
-                        });
+                        if (token.IsCancellationRequested)
+                        {
+                            notifier.Notify(PopstationEventEnum.Cancelled, null);
+                        }
                     }
                     finally
                     {

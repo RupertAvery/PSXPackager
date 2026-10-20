@@ -818,7 +818,7 @@ namespace PSXPackagerGUI.Pages
                 _model.IsProcessing = true;
             });
 
-            processor.Start(_model, token).ContinueWith(t =>
+            processor.Start(_model, _model.ProcessThreads, token).ContinueWith(t =>
             {
                 _dispatcher.Invoke(() =>
                 {
@@ -850,7 +850,7 @@ namespace PSXPackagerGUI.Pages
                     });
                 }
 
-            });
+            }, token);
         }
 
         private void BrowseInput(object obj)

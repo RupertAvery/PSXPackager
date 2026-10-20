@@ -860,7 +860,6 @@ namespace PSXPackagerGUI.Pages
                     MainGameTitle = Model.SaveTitle,
                     MainGameRegion = disc1.Region,
 
-                    BasePbp = Path.Combine(appPath, "Resources", "BASE.PBP"),
                     DefaultResourcesPath = Path.Combine(appPath, "Resources"),
 
                     CompressionLevel = _settings.CompressionLevel,
@@ -908,6 +907,15 @@ namespace PSXPackagerGUI.Pages
                         {
                             writer.Write(stream, _cancellationTokenSource.Token);
                         }
+
+                        if (pspMode)
+                        {
+                            // Copy the KEYS.BIN file from the Resources folder to the target folder
+                            var keysBinPath = Path.Combine(appPath, "Resources", "KEYS.BIN");
+                            var targetPath = Path.Combine(parentPath, "KEYS.BIN");
+                            File.Copy(keysBinPath, targetPath, true);
+                        }
+
 
                         if (!_cancellationTokenSource.IsCancellationRequested)
                         {

@@ -169,90 +169,6 @@ namespace Popstation.Pbp
             outputStream.WriteResource(convertInfo.Boot);
         }
 
-
-        protected void WriteSTARTDATOld(Stream outputStream)
-        {
-            Notify?.Invoke(PopstationEventEnum.WriteStartDat, null);
-
-            using (var basePbp = new FileStream(convertInfo.BasePbp, FileMode.Open, FileAccess.Read, FileShare.Read))
-            {
-                uint[] base_header = new uint[10];
-                byte[] buffer = new byte[1 * 1048576];
-
-                basePbp.Read(base_header, 10);
-
-                if (base_header[0] != PBPMAGIC)
-                {
-                    throw new Exception($"{convertInfo.BasePbp} is not a PBP file.");
-                }
-
-                basePbp.Seek(base_header[9] + 12, SeekOrigin.Begin);
-                var temp = new byte[sizeof(uint)];
-                basePbp.Read(temp, 0, 4);
-                var x = BitConverter.ToUInt32(temp, 0);
-
-                x += 0x50000;
-
-                basePbp.Seek(x, SeekOrigin.Begin);
-                basePbp.Read(buffer, 0, 8);
-
-                var tempstr = Encoding.ASCII.GetString(buffer, 0, 8);
-
-                if (tempstr != "STARTDAT")
-                {
-                    throw new Exception($"Cannot find STARTDAT in {convertInfo.BasePbp}. Not a valid PSX eboot.pbp");
-                }
-
-                var header = new uint[2];
-
-                basePbp.Seek(x + 16, SeekOrigin.Begin);
-                basePbp.Read(header, 2);  // Read 2 ints into header
-
-                // header[0] - the size of the header (always 0x50)
-                // header[1] - the size of boot.png
-
-                // Go back and copy 0x50 bytes starting from STARTDAT
-                basePbp.Seek(x, SeekOrigin.Begin);
-                basePbp.Read(buffer, 0, (int)header[0]);
-
-                if (convertInfo.Boot.Exists)
-                {
-                    // Update boot size in header
-                    var temp_buffer = BitConverter.GetBytes(convertInfo.Boot.Size);
-                    for (var j = 0; j < sizeof(uint); j++)
-                    {
-                        buffer[16 + 4 + j] = temp_buffer[j];
-                    }
-                }
-
-                // Write the header
-                outputStream.Write(buffer, 0, (int)header[0]);
-
-
-                if (!convertInfo.Boot.Exists)
-                {
-                    // Copy boot.png from basePbp
-                    basePbp.Read(buffer, 0, (int)header[1]);
-                    outputStream.Write(buffer, 0, (int)header[1]);
-                }
-                else
-                {
-                    Notify?.Invoke(PopstationEventEnum.WriteBootPng, null);
-                    outputStream.WriteResource(convertInfo.Boot);
-
-                    // Skip boot.png in basePbp
-                    basePbp.Read(buffer, 0, (int)header[1]);
-                    //basePbp.Seek((int)header[1], SeekOrigin.Current);
-                }
-
-                // Copy the rest of the STARTDAT (encrypted PGD?)
-                while ((x = (uint)basePbp.Read(buffer, 0, 1048576)) > 0)
-                {
-                    outputStream.Write(buffer, 0, (int)x);
-                }
-            }
-        }
-
         protected void WritePGD(Stream outputStream)
         {
             Notify?.Invoke(PopstationEventEnum.WritePgdBin, null);
@@ -602,6 +518,15 @@ namespace Popstation.Pbp
 
         const uint PBPMAGIC = 0x50425000;
 
+        /// <summary>
+        /// Ensures that all required resource files are present by extracting them from the base PBP file if they are
+        /// missing.
+        /// </summary>
+        /// <remarks>This method checks for the existence of required resources such as ICON0 and
+        /// DATA.PSP. If any are missing, it attempts to extract them from the specified base PBP file. The method
+        /// assumes that the base PBP file path and related resource information are correctly set in the associated
+        /// conversion information.</remarks>
+        /// <exception cref="Exception">Thrown if the base PBP file is not a valid PBP file.</exception>
         private void EnsureRequiredResourcesExist()
         {
             if (convertInfo.Icon0 is not { Exists: true })
@@ -656,110 +581,6 @@ namespace Popstation.Pbp
                     var pgd_buffer = new byte[pgd_size];
                     stream.Read(pgd_buffer, 0, (int)pgd_size);
                     convertInfo.PgdBin = new Resource(ResourceType.PGD, pgd_buffer, pgd_size);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Ensures that all required resource files are present by extracting them from the base PBP file if they are
-        /// missing.
-        /// </summary>
-        /// <remarks>This method checks for the existence of required resources such as ICON0 and
-        /// DATA.PSP. If any are missing, it attempts to extract them from the specified base PBP file. The method
-        /// assumes that the base PBP file path and related resource information are correctly set in the associated
-        /// conversion information.</remarks>
-        /// <exception cref="Exception">Thrown if the base PBP file is not a valid PBP file.</exception>
-        private void EnsureRequiredResourcesExistOld()
-        {
-            uint[] base_header = new uint[10];
-
-            // Open the base PBP to read required resources if they aren't provided
-
-            var fileInfo = new FileInfo(convertInfo.BasePbp);
-
-            using (var basePbp = new FileStream(convertInfo.BasePbp, FileMode.Open, FileAccess.Read, FileShare.Read))
-            {
-                // Read the header from the PSP
-                basePbp.Read(base_header, 10);
-
-                if (base_header[0] != PBPMAGIC)
-                {
-                    throw new Exception($"{convertInfo.BasePbp} is not a PBP file.");
-                }
-
-                if (!convertInfo.Icon0.Exists)
-                {
-                    // Grab ICON0 from BASE.PBP
-                    var icon0_size = base_header[4] - base_header[3];
-                    var icon0_buffer = new byte[icon0_size];
-
-                    basePbp.Seek(base_header[3], SeekOrigin.Begin);
-                    basePbp.Read(icon0_buffer, 0, (int)icon0_size);
-
-                    convertInfo.Icon0 = new Resource(ResourceType.ICON0, icon0_buffer, icon0_size);
-                }
-
-                if (convertInfo.DataPsp is not { Exists: true })
-                {
-                    uint[] psp_header = new uint[12];
-                    // Go to the offset for DATA.PSAR
-                    basePbp.Seek(base_header[8], SeekOrigin.Begin);
-                    basePbp.Read(psp_header, 12);
-
-                    var prx_size = psp_header[11];
-
-                    basePbp.Seek(base_header[8], SeekOrigin.Begin);
-
-                    var datapsp_buffer = new byte[prx_size];
-                    basePbp.Read(datapsp_buffer, 0, (int)prx_size);
-
-                    convertInfo.DataPsp = new Resource(ResourceType.PSP, datapsp_buffer, prx_size);
-                }
-
-                basePbp.Seek(base_header[9] + 12, SeekOrigin.Begin);
-                var temp = new byte[sizeof(uint)];
-                basePbp.Read(temp, 0, 4);
-                var startDatOffset = BitConverter.ToUInt32(temp, 0);
-                startDatOffset += 0x50000;
-                byte[] buffer = new byte[8];
-
-                basePbp.Seek(startDatOffset, SeekOrigin.Begin);
-                basePbp.Read(buffer, 0, 8);
-
-                var tempstr = Encoding.ASCII.GetString(buffer, 0, 8);
-
-                if (tempstr != "STARTDAT")
-                {
-                    throw new Exception($"Cannot find STARTDAT in {convertInfo.BasePbp}. Not a valid PSX eboot.pbp");
-                }
-
-                basePbp.Read(buffer, 0, 8); // Read the next 8 bytes 
-                basePbp.Read(temp, 0, 4); // 0x50 00 00 00 - STARTDAT Header size 
-                basePbp.Read(temp, 0, 4); // Boot.png size
-
-                var bootOffset = startDatOffset + 0x50;
-                var bootSize = BitConverter.ToUInt32(temp, 0);
-                var pgdOffset = bootOffset + bootSize;
-                uint pgdSize = (uint)(fileInfo.Length - pgdOffset);
-
-                if (convertInfo.Boot is not { Exists: true })
-                {
-                    var bootBytes = new byte[bootSize];
-
-                    basePbp.Seek(bootOffset, SeekOrigin.Begin);
-                    basePbp.Read(bootBytes, 0, (int)bootSize);
-
-                    convertInfo.Boot = new Resource(ResourceType.BOOT, bootBytes, bootSize);
-                }
-
-                if (convertInfo.PgdBin is not { Exists: true })
-                {
-                    var pgdBuffer = new byte[pgdSize];
-
-                    basePbp.Seek(pgdOffset, SeekOrigin.Begin);
-                    basePbp.Read(pgdBuffer, 0, (int)pgdSize);
-
-                    convertInfo.PgdBin = new Resource(ResourceType.PGD, pgdBuffer, pgdSize);
                 }
             }
         }

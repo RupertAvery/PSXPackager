@@ -127,7 +127,7 @@
     </Page.Resources>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="150"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition/>
             <RowDefinition Height="30"/>
         </Grid.RowDefinitions>
@@ -146,6 +146,18 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="100"/>
                     <ColumnDefinition MinWidth="200"/>
+                </Grid.ColumnDefinitions>
+                <Label  Margin="2,2,2,2">Process:</Label>
+                <RadioButton Grid.Column="1" Margin="2,8,2,7" IsChecked="{Binding ConvertImageToPbp}">Image to .PBP</RadioButton>
+                <RadioButton Grid.Column="1" Margin="120,8,2,7" IsChecked="{Binding ConvertPbpToImage}">.PBP to .BIN</RadioButton>
+                <RadioButton Grid.Column="1" Margin="230,8,2,7" IsChecked="{Binding GenerateResourceFolders}" ToolTip="See Settings for more info">Generate Resource Folders</RadioButton>
+                <RadioButton Grid.Column="1" Margin="410,8,2,7" IsChecked="{Binding ExtractResources}" ToolTip="See Settings for more info">Extract Resources (PBP)</RadioButton>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnSpan="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition MinWidth="200"/>
                     <ColumnDefinition Width="100"/>
                     <ColumnDefinition Width="10"/>
                     <ColumnDefinition Width="60"/>
@@ -155,38 +167,15 @@
                 <Button Grid.Column="2" Margin="2,2,2,2" Command="{Binding BrowseInputCommand}">Browse</Button>
             </Grid>
 
-            <Grid Grid.Row="1" ColumnSpan="5">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="100"/>
-                    <ColumnDefinition MinWidth="200"/>
-                </Grid.ColumnDefinitions>
-                <Label Grid.Column="0" Margin="2,2,2,2"></Label>
-                <StackPanel Grid.Column="1" HorizontalAlignment="Stretch" Orientation="Horizontal" IsEnabled="{Binding ConvertImageToPbp}">
-                    <CheckBox Margin="2,8,2,2" IsChecked="{Binding Settings.RecurseFolders}">Search Subfolders</CheckBox>
-                    <!--<CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.MergeMultiDiscs}">Merge Multi-disc Games</CheckBox>-->
-                </StackPanel>
-            </Grid>
-
             <Grid Grid.Row="2" ColumnSpan="5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="100"/>
                     <ColumnDefinition MinWidth="200"/>
                 </Grid.ColumnDefinitions>
-                <Label  Margin="2,2,2,2">Process:</Label>
-                <RadioButton Grid.Column="1" Margin="2,8,2,7" IsChecked="{Binding ConvertImageToPbp}">Image to .PBP</RadioButton>
-                <RadioButton Grid.Column="1" Margin="120,8,2,7" IsChecked="{Binding ConvertPbpToImage}">.PBP to .BIN</RadioButton>
-                <RadioButton Grid.Column="1" Margin="230,8,2,7" IsChecked="{Binding GenerateResourceFolders}" ToolTip="See Settings for more info">Generate Resource Folders</RadioButton>
-                <RadioButton Grid.Column="1" Margin="410,8,2,7" IsChecked="{Binding ExtractResources}" ToolTip="See Settings for more info">Extract Resources (PBP)</RadioButton>
-            </Grid>
-
-            <Grid Grid.Row="3" ColumnSpan="5">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="100"/>
-                    <ColumnDefinition MinWidth="200"/>
-                </Grid.ColumnDefinitions>
-                <Label Grid.Column="0" Margin="2,2,2,2">File types:</Label>
+                <Label Grid.Column="0" Margin="2,2,2,2">Input Options:</Label>
                 <StackPanel Grid.Column="1" HorizontalAlignment="Stretch" Orientation="Horizontal" IsEnabled="{Binding ConvertImageToPbp}">
-                    <CheckBox Margin="2,8,2,2" IsChecked="{Binding Settings.IsBinChecked}">.BIN / .CUE</CheckBox>
+                    <CheckBox Margin="2,8,2,2" IsChecked="{Binding Settings.RecurseFolders}">Search Subfolders</CheckBox>
+                    <CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.IsBinChecked}">.BIN / .CUE</CheckBox>
                     <CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.IsM3uChecked}">.M3U</CheckBox>
                     <CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.IsImgChecked}">.IMG</CheckBox>
                     <CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.IsIsoChecked}">.ISO</CheckBox>
@@ -194,10 +183,11 @@
                     <CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.Is7zChecked}">.7z</CheckBox>
                     <CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.IsZipChecked}">.ZIP</CheckBox>
                     <CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.IsRarChecked}">.RAR</CheckBox>
+                    <!--<CheckBox Margin="10,8,2,2" IsChecked="{Binding Settings.MergeMultiDiscs}">Merge Multi-disc Games</CheckBox>-->
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="4" ColumnSpan="5">
+            <Grid Grid.Row="3" ColumnSpan="5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="100"/>
                     <ColumnDefinition MinWidth="200"/>
@@ -208,6 +198,21 @@
                 <Label Grid.Column="0" Margin="2,2,2,2">Output Folder:</Label>
                 <TextBox Grid.Column="1" Margin="2,2,2,2" VerticalContentAlignment="Center" Text="{Binding Settings.OutputPath}"></TextBox>
                 <Button Grid.Column="2" Margin="2,2,2,2" Command="{Binding BrowseOutputCommand}">Browse</Button>
+            </Grid>
+
+            <Grid Grid.Row="4" ColumnSpan="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition MinWidth="200"/>
+                </Grid.ColumnDefinitions>
+                <Label Grid.Column="0" Margin="2,2,2,2">Output Options:</Label>
+                <StackPanel Grid.Column="1" HorizontalAlignment="Stretch" Orientation="Horizontal">
+                    <CheckBox Margin="2,8,2,7" IsChecked="{Binding PSPMode}" IsEnabled="{Binding ConvertImageToPbp}">Output for PSP (&lt;GAMEID&gt;\EBOOT.PBP)</CheckBox>
+                    <CheckBox Margin="10,8,2,2" IsChecked="{Binding IncludeKeysBin}" IsEnabled="{Binding ConvertImageToPbp}">Include KEYS.BIN</CheckBox>
+                    <Label Margin="10,2,2,2">Threads:</Label>
+                    <ComboBox Margin="2,4,2,2" Width="50" ItemsSource="{Binding ProcessThreadsList}" SelectedItem="{Binding ProcessThreads}">
+                    </ComboBox>
+                </StackPanel>
             </Grid>
 
         </Grid>
