@@ -17,6 +17,8 @@
         Title="PSXPackager" Height="600" Width="800">
     <Window.Resources>
         <converters:ModeVisibilityConverter x:Key="ModeVisibilityConverter"></converters:ModeVisibilityConverter>
+        <converters:InverseModeVisibilityConverter x:Key="InverseModeVisibilityConverter"></converters:InverseModeVisibilityConverter>
+        <converters:NotConverter x:Key="NotConverter"></converters:NotConverter>
         <common:AppMode x:Key="Single">Single</common:AppMode>
         <common:AppMode x:Key="Batch">Batch</common:AppMode>
         <Style x:Key="SeparatorStyle"
@@ -30,7 +32,7 @@
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="40"/>
+            <RowDefinition Height="42"/>
             <RowDefinition/>
         </Grid.RowDefinitions>
         <Menu Margin="5,2,5,2">
@@ -97,7 +99,7 @@
                     </controls:AutoDisableImage>
                 </MenuItem.Header>
             </MenuItem>
-            <MenuItem x:Name="Save" Click="Save_OnClick" ToolTip="Save" IsEnabled="{Binding IsDirty}">
+            <MenuItem x:Name="Save" Click="Save_OnClick" ToolTip="Save" IsEnabled="True">
                 <MenuItem.Visibility >
                     <MultiBinding Converter="{StaticResource ModeVisibilityConverter}">
                         <Binding Path="Mode"></Binding>
@@ -136,6 +138,66 @@
                     </MultiBinding>
                 </Separator.Visibility>
             </Separator>
+
+            <MenuItem Margin="2,2,2,2" Command="{Binding BatchModel.ScanCommand}" IsEnabled="{Binding BatchModel.IsScanning, Converter={StaticResource NotConverter}}">
+                <!--<MenuItem.Style>
+                    <Style TargetType="MenuItem">
+                        <Setter Property="ToolTip" Value="Start"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsProcessing}" Value="True">
+                                <Setter Property="ToolTip" Value="Stop"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>-->
+                <MenuItem.Visibility >
+                    <MultiBinding Converter="{StaticResource InverseModeVisibilityConverter}">
+                        <Binding Path="Mode"></Binding>
+                        <Binding Source="{StaticResource Single}"></Binding>
+                    </MultiBinding>
+                </MenuItem.Visibility>
+                <MenuItem.Header>
+                    <controls:AutoDisableImage Height="32" Width="32">
+                        <Image.Source>
+                            <BitmapImage  UriSource="../Resources/search-48x48.png"/>
+                        </Image.Source>
+                    </controls:AutoDisableImage>
+                </MenuItem.Header>
+            </MenuItem>
+
+            <MenuItem Margin="2,2,2,2" Command="{Binding BatchModel.ProcessCommand}">
+                <!--<MenuItem.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="ToolTip" Value="Start"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsProcessing}" Value="True">
+                                <Setter Property="ToolTip" Value="Stop"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>-->
+                <MenuItem.Visibility >
+                    <MultiBinding Converter="{StaticResource InverseModeVisibilityConverter}">
+                        <Binding Path="Mode"></Binding>
+                        <Binding Source="{StaticResource Single}"></Binding>
+                    </MultiBinding>
+                </MenuItem.Visibility>
+                <MenuItem.Header>
+                    <Image Height="32" Width="32">
+                        <Image.Style>
+                            <Style TargetType="Image">
+                                <Setter Property="Source" Value="{StaticResource PlayIcon}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BatchModel.IsProcessing}" Value="True">
+                                        <Setter Property="Source" Value="{StaticResource StopIcon}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Image.Style>
+                    </Image>
+                </MenuItem.Header>
+
+            </MenuItem>
 
             <MenuItem x:Name="Settings" Click="Settings_OnClick" ToolTip="Settings">
                 <MenuItem.Header>

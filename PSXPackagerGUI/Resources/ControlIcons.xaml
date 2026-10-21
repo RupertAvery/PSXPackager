@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Green play button, 48x48 -->
+    <DrawingImage x:Key="PlayIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#2E9E3F" Geometry="M 24,2 A 22,22 0 1 1 23.99,2 Z" />
+                <GeometryDrawing Brush="White" Geometry="M 18,13 L 18,35 L 36,24 Z" />
+                <DrawingGroup.ClipGeometry>
+                    <RectangleGeometry Rect="0,0,48,48" />
+                </DrawingGroup.ClipGeometry>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Red stop button, 48x48 -->
+    <DrawingImage x:Key="StopIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#D32F2F" Geometry="M 24,2 A 22,22 0 1 1 23.99,2 Z" />
+                <GeometryDrawing Brush="White" Geometry="M 15,15 L 33,15 L 33,33 L 15,33 Z" />
+                <DrawingGroup.ClipGeometry>
+                    <RectangleGeometry Rect="0,0,48,48" />
+                </DrawingGroup.ClipGeometry>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+</ResourceDictionary>

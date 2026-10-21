@@ -6,6 +6,12 @@ namespace PSXPackagerGUI.Models
     {
         private AppMode _mode;
         private bool _isDirty;
+        private BatchModel _batchModel;
+
+        public MainModel()
+        {
+            _batchModel = new BatchModel();
+        }
 
         public AppMode Mode
         {
@@ -17,6 +23,12 @@ namespace PSXPackagerGUI.Models
         {
             get => _isDirty;
             set => SetProperty(ref _isDirty, value);
+        }
+
+        public BatchModel BatchModel
+        {
+            get => _batchModel;
+            set => SetProperty(ref _batchModel, value);
         }
     }
 }

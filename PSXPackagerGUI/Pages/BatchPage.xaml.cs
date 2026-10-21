@@ -21,16 +21,14 @@ namespace PSXPackagerGUI.Pages
         private readonly BatchModel _model;
         private BatchController _controller;
 
-        public BatchPage(Window window, SettingsModel settings, GameDB gameDb)
+        public BatchPage(Window window, BatchModel model, SettingsModel settings, GameDB gameDb)
         {
             _window = window;
             _cancellationTokenSource = new CancellationTokenSource();
             InitializeComponent();
 
-            _model = new BatchModel()
-            {
-                Settings = settings.Batch
-            };
+            _model = model;
+            model.Settings = settings.Batch;
 
             _controller = new BatchController(_model, settings, _window, Dispatcher, gameDb, _cancellationTokenSource.Token);
 

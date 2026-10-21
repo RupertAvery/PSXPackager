@@ -77,8 +77,6 @@ namespace PSXPackagerGUI.Processing
                         OutputPath = model.Settings.OutputPath,
                         TempPath = tempPath,
                         Discs = Enumerable.Range(1, 5).ToList(),
-                        PSPMode = model.PSPMode,
-                        IncludeKeysBin = model.IncludeKeysBin,
                         //CheckIfFileExists = !o.OverwriteIfExists,
                         //SkipIfFileExists = o.SkipIfExists,
                         FileNameFormat = _settings.FileNameFormat,

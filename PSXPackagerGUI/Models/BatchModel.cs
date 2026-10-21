@@ -40,6 +40,7 @@ namespace PSXPackagerGUI.Models
         private bool _includeKeysBin;
         private int _processThreads;
         private ObservableCollection<int> _processThreadsList;
+        private string _filenameFormat;
 
         public BatchModel()
         {
@@ -277,5 +278,23 @@ namespace PSXPackagerGUI.Models
             get => _selectAll;
             set => SetProperty(ref _selectAll, value);
         }
-    }
+
+        public string FilenameFormat
+        {
+            get => _filenameFormat;
+            set
+            {
+                SetProperty(ref _filenameFormat, value);
+                OnPropertyChanged(nameof(SampleFilename));
+            }
+        }
+
+        public string SampleFilename => Popstation.Popstation.GetFilename(FilenameFormat,
+                    "Final Fantasy VII - Disc 2.bin",
+                    "SCUS94164",
+                    "SCUS94163",
+                    "Final Fantasy VII - Disc 2",
+                    "Final Fantasy VII",
+                    "NTSC") + ".pbp";
+    }    
 }

@@ -908,13 +908,13 @@ namespace PSXPackagerGUI.Pages
                             writer.Write(stream, _cancellationTokenSource.Token);
                         }
 
-                        if (pspMode)
-                        {
-                            // Copy the KEYS.BIN file from the Resources folder to the target folder
-                            var keysBinPath = Path.Combine(appPath, "Resources", "KEYS.BIN");
-                            var targetPath = Path.Combine(parentPath, "KEYS.BIN");
-                            File.Copy(keysBinPath, targetPath, true);
-                        }
+                        //if (pspMode)
+                        //{
+                        //    // Copy the KEYS.BIN file from the Resources folder to the target folder
+                        //    var keysBinPath = Path.Combine(appPath, "Resources", "KEYS.BIN");
+                        //    var targetPath = Path.Combine(parentPath, "KEYS.BIN");
+                        //    File.Copy(keysBinPath, targetPath, true);
+                        //}
 
 
                         if (!_cancellationTokenSource.IsCancellationRequested)

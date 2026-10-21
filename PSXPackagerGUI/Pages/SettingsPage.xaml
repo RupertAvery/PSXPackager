@@ -180,7 +180,7 @@
                 </Grid>
             </TabItem>
             <TabItem Header="Tools">
-                <ScrollViewer DataContext="{Binding .Converter}">
+                <ScrollViewer DataContext="{Binding Converter}">
                     <Grid Style="{StaticResource TabContent}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="100"/>

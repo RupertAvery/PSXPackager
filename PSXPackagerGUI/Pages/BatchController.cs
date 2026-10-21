@@ -60,6 +60,8 @@ namespace PSXPackagerGUI.Pages
             _model.BrowseInputCommand = new RelayCommand(BrowseInput);
             _model.BrowseOutputCommand = new RelayCommand(BrowseOutput);
 
+            _model.FilenameFormat = settings.FileNameFormat;
+
             _model.CreateCUE = new RelayCommand(CreateCUE);
             _model.DeleteCUE = new RelayCommand(DeleteCUE);
             _model.CreateM3U = new RelayCommand(CreateM3U);
@@ -216,11 +218,29 @@ namespace PSXPackagerGUI.Pages
             UpdateMenuItems();
         }
 
+        private string tempFilenameFormat;
+
         private void ModelOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(BatchModel.SelectedItems))
             {
                 UpdateMenuItems();
+            }
+            else if (e.PropertyName == nameof(BatchModel.FilenameFormat))
+            {
+                _settings.FileNameFormat = _model.FilenameFormat;
+            }
+            else if (e.PropertyName == nameof(BatchModel.PSPMode))
+            {
+                if (_model.PSPMode)
+                {
+                    tempFilenameFormat = _settings.FileNameFormat;
+                    _model.FilenameFormat = "%MAINGAMEID%\\EBOOT";
+                }
+                else
+                {
+                    _model.FilenameFormat = tempFilenameFormat;
+                }
             }
         }
 
@@ -850,7 +870,7 @@ namespace PSXPackagerGUI.Pages
                     });
                 }
 
-            }, token);
+            });
         }
 
         private void BrowseInput(object obj)
