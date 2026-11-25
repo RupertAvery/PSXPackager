@@ -372,6 +372,13 @@ namespace Popstation.Pbp
                         indexes[i] = new IsoIndex();
                         indexes[i].Offset = offset;
 
+                        // First 16 bytes of the SHA-1 of the uncompressed block, as pop-fe writes them
+                        var checksum = System.Security.Cryptography.SHA1.HashData(readBuffer);
+                        for (var c = 0; c < 4; c++)
+                        {
+                            indexes[i].Dummy[c] = BitConverter.ToUInt32(checksum, c * 4);
+                        }
+
                         if (bytesRead >= BLOCK_SIZE) /* Block didn't compress */
                         {
                             indexes[i].Length = BLOCK_SIZE;
