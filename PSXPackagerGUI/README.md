@@ -7,7 +7,7 @@ EBOOT.PBP is a Sony Playstation file format for PS1 Classics on the PSP and PS3 
 # Features
 
 * Convert .BIN+CUE, .IMG to .PBP
-* Extact and convert .7z, .RAR directly to .PBP (if only one BIN/CUE/ISO is found inside)
+* Extract and convert .7z, .RAR directly to .PBP (if only one BIN/CUE/ISO is found inside)
 * Auto-merge multi-track discs (games with multiple .BINs named TRACK01,TRACK02...)
 * Convert multi-disc games like Final Fantasy 7 into one .PBP
 * Extract .PBP files into .BIN+CUE
@@ -33,7 +33,7 @@ input file with the .PBP extension will be written there.
 
 This can be changed at any time in the **Settings** > **Filename Format** tab.
 
-PSXPackagerGUI has two modes, **Single Mode** and **Batch Mode**. The application will open up in **Single Mode**. You can change modes by clicking wither of the first two icons in the top menu.
+PSXPackagerGUI has two modes, **Single Mode** and **Batch Mode**. The application will open up in **Single Mode**. You can change modes by clicking either of the first two icons in the top menu.
 
 # Single Conversion Mode
 
@@ -88,7 +88,7 @@ Batch Mode allows you to process more than one file at a time.
 
 ## Customizing PBPs in Batch Mode
 
-To enable Batch cusomizations of PBPs, go to the Resources tab of the Settings page, and check the option **Use custom resources when batch creating PBPs**.
+To enable Batch customizations of PBPs, go to the Resources tab of the Settings page, and check the option **Use custom resources when batch creating PBPs**.
 
 PSXPackager will check for a matching resource file and use it as the corresponding resource when building a PBP from a PSX disc image.
 

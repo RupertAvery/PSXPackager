@@ -331,7 +331,7 @@ psxpackager -i "Final Fantasy VII (Disc-1).cue" --generate --resource-path %GAME
 ```
 %FILENAME%   - The input filename
  
-%GAMEID%     - The GAMEID of the disc. For multi-disc games, each disc will have a differnt GAMEID. 
+%GAMEID%     - The GAMEID of the disc. For multi-disc games, each disc will have a different GAMEID. 
 
 %MAINGAMEID% - The GAMEID of the first disc in a multi-disc game.
 
