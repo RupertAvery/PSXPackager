@@ -23,7 +23,7 @@ To extract resource files from an existing PBP, use the following option.  The i
 ```
 %FILENAME%   - The input filename
  
-%GAMEID%     - The GAMEID of the disc. For multi-disc games, each disc will have a differnt GAMEID. 
+%GAMEID%     - The GAMEID of the disc. For multi-disc games, each disc will have a different GAMEID. 
 
 %MAINGAMEID% - The GAMEID of the first disc in a multi-disc game.
 
@@ -83,7 +83,7 @@ Custom Icons\PIC1\Final Fantasy VII - Disc1.PNG
 Custom Icons\SND0\Final Fantasy VII - Disc1.AT3
 ```
 
-If a required resouce does not exist, the default internal one will be used.  The required resources are ICON0 (the game icon) and PIC1 (the game background).
+If a required resource does not exist, the default internal one will be used.  The required resources are ICON0 (the game icon) and PIC1 (the game background).
 
 ## Generating resource folders
 
